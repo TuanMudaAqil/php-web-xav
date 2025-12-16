@@ -1,0 +1,74 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Ascend LMS API Documentation",
+        "description": "Dokumentasi API Lengkap untuk Ascend LMS - Project Secure Programming.",
+        "contact": {
+            "name": "Ascend LMS Support",
+            "email": "ascendlms.learning@gmail.com"
+        },
+        "license": {
+            "name": "Apache 2.0",
+            "url": "http://www.apache.org/licenses/LICENSE-2.0.html"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost",
+            "description": "Primary API Server (Railway Deployment)"
+        },
+        {
+            "url": "http://localhost:8000",
+            "description": "Local Development Server"
+        }
+    ],
+    "paths": {
+        "/api/status": {
+            "get": {
+                "tags": [
+                    "System"
+                ],
+                "summary": "Check API Status",
+                "description": "Endpoint untuk mengecek apakah API berjalan dengan baik.",
+                "operationId": "d52925e2f2c715c7a3816862556ddb5e",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "status": {
+                                            "type": "string",
+                                            "example": "OK"
+                                        },
+                                        "environment": {
+                                            "type": "string",
+                                            "example": "production"
+                                        },
+                                        "app_url": {
+                                            "type": "string",
+                                            "example": "https://determined-truth-production-fd42.up.railway.app"
+                                        },
+                                        "timestamp": {
+                                            "type": "string",
+                                            "format": "date-time"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "System",
+            "description": "System"
+        }
+    ]
+}

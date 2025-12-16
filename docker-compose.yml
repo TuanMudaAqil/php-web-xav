@@ -1,0 +1,112 @@
+version: '3.8'
+
+services:
+  # PHP-FPM Service untuk Native PHP
+  php-native:
+    build:
+      context: .
+      dockerfile: Dockerfile.native
+    container_name: simple-lms-native
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    ports:
+      - "8000:8000"
+    networks:
+      - lms-network
+    command: php -S 0.0.0.0:8000 -t public
+
+  # Laravel Application
+  laravel:
+    build:
+      context: ./lms-laravel
+      dockerfile: ../Dockerfile.laravel
+    container_name: simple-lms-laravel
+    working_dir: /var/www/html
+    volumes:
+      - ./lms-laravel:/var/www/html
+      - ./lms-laravel/storage:/var/www/html/storage
+      - ./lms-laravel/bootstrap/cache:/var/www/html/bootstrap/cache
+    ports:
+      - "8001:8000"
+    depends_on:
+      - mysql
+      - redis
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=lms_laravel
+      - DB_USERNAME=lms_user
+      - DB_PASSWORD=lms_password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    networks:
+      - lms-network
+
+  # Node Service untuk Vite
+  node:
+    image: node:18-alpine
+    container_name: simple-lms-node
+    working_dir: /var/www/html
+    volumes:
+      - ./lms-laravel:/var/www/html
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host"
+    networks:
+      - lms-network
+
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: simple-lms-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: lms_laravel
+      MYSQL_USER: lms_user
+      MYSQL_PASSWORD: lms_password
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "3306:3306"
+    networks:
+      - lms-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: simple-lms-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - lms-network
+
+  # phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: simple-lms-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root_password
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - lms-network
+
+networks:
+  lms-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+  redis-data:
